@@ -26,7 +26,8 @@ traz o contexto e reúne várias **checagens**, uma por afirmação feita no con
 5. Para publicar, apague a linha `rascunho: true` do artigo.
 
 A capa mostra o artigo mais recente (ou o marcado com `destaque: true`) em destaque e os demais em
-"Artigos recentes". Na página do artigo, cada afirmação tem a âncora `#afirmacao-1`, `#afirmacao-2`...
+"Artigos recentes". Cada artigo mostra na capa até 4 checagens, as primeiras na ordem do conteúdo, com um link para
+as demais; o limite fica em `src/lib/previas.ts`. Na página do artigo, cada afirmação tem a âncora `#afirmacao-1`, `#afirmacao-2`...
 
 Para destacar um trecho com o marcador rosa, escreva `==trecho==`. Funciona no texto e no campo `alegacao`.
 Citações em bloco (linhas que começam com `>`) viram o cartão branco de citação.

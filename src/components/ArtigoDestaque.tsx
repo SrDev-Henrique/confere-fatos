@@ -2,17 +2,20 @@ import Link from "next/link";
 import { dataIso, formatarData } from "@/lib/datas";
 import { ancoraChecagem, enderecoArtigo } from "@/lib/enderecos";
 import type { Artigo } from "@/lib/modelo";
+import { textoQuantidade } from "@/lib/placar";
+import { separarPrevias } from "@/lib/previas";
 import { BarraPlacar } from "./BarraPlacar";
 import { ImagemConteudo } from "./ImagemConteudo";
 import { SeloVeredito } from "./SeloVeredito";
 import { TextoComDestaques } from "./TextoComDestaques";
 
 /**
- * Artigo no topo da capa: contexto à esquerda, uma linha por afirmação à direita.
+ * Artigo no topo da capa: contexto à esquerda, as primeiras afirmações à direita, uma por linha.
  * O título é h3 porque fica abaixo do h2 "Em destaque" da capa.
  */
 export function ArtigoDestaque({ artigo }: { artigo: Artigo }) {
   const href = enderecoArtigo(artigo.slug);
+  const { visiveis, restantes, proxima } = separarPrevias(artigo.checagens);
   return (
     <article className="grid grid-cols-[minmax(0,1fr)] border-b-[6px] border-tinta bg-branco lg:grid-cols-2">
       <div className="flex flex-col gap-5 border-b-2 border-papel p-4 sm:p-9 lg:border-b-0 lg:border-r-2">
@@ -67,7 +70,7 @@ export function ArtigoDestaque({ artigo }: { artigo: Artigo }) {
 
       <div className="flex flex-col">
         <ol role="list" aria-label="Afirmações checadas">
-          {artigo.checagens.map((checagem) => {
+          {visiveis.map((checagem) => {
             const id = `destaque-${checagem.slug}`;
             return (
               <li
@@ -98,7 +101,16 @@ export function ArtigoDestaque({ artigo }: { artigo: Artigo }) {
             );
           })}
         </ol>
-        <div className="mt-auto px-4 py-[1.375rem] sm:px-9">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-[1.375rem] sm:px-9">
+          {proxima && (
+            <Link
+              href={`${href}#${ancoraChecagem(proxima.ordem)}`}
+              className="tipo-rotulo underline decoration-rosa decoration-2 underline-offset-4 hover:text-ameixa"
+            >
+              Ver mais {textoQuantidade(restantes, "checagem", "checagens")}{" "}
+              <span aria-hidden="true">→</span>
+            </Link>
+          )}
           <Link
             href={href}
             className="tipo-rotulo underline decoration-rosa decoration-2 underline-offset-4 hover:text-ameixa"

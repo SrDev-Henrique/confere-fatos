@@ -3,15 +3,17 @@ import { dataIso, formatarData } from "@/lib/datas";
 import { ancoraChecagem, enderecoArtigo } from "@/lib/enderecos";
 import type { Artigo } from "@/lib/modelo";
 import { textoQuantidade } from "@/lib/placar";
+import { separarPrevias } from "@/lib/previas";
 import { CartaoAfirmacao } from "./CartaoAfirmacao";
 import { ImagemConteudo } from "./ImagemConteudo";
 
 /**
- * Faixa de um artigo recente: bloco preto com o contexto e os cartões das afirmações.
+ * Faixa de um artigo recente: bloco preto com o contexto e os cartões das primeiras afirmações.
  * Sobre o fundo preto, o hover dos links usa rosa-claro em vez de ameixa, por contraste.
  */
 export function FaixaArtigo({ artigo }: { artigo: Artigo }) {
   const href = enderecoArtigo(artigo.slug);
+  const { visiveis, restantes, proxima } = separarPrevias(artigo.checagens);
   return (
     <article className="grid grid-cols-[minmax(0,1fr)] border-b-[6px] border-tinta min-[900px]:grid-cols-[380px_minmax(0,1fr)]">
       <div className="flex flex-col bg-tinta text-papel sm:max-[899px]:grid sm:max-[899px]:grid-cols-2">
@@ -67,17 +69,29 @@ export function FaixaArtigo({ artigo }: { artigo: Artigo }) {
         </div>
       </div>
 
-      <ul
-        role="list"
-        aria-label={`Afirmações checadas em: ${artigo.titulo}`}
-        className="grid content-start gap-4 bg-areia p-3 sm:p-6 [grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))]"
-      >
-        {artigo.checagens.map((checagem) => (
-          <li key={checagem.slug} className="flex">
-            <CartaoAfirmacao checagem={checagem} href={`${href}#${ancoraChecagem(checagem.ordem)}`} />
-          </li>
-        ))}
-      </ul>
+      <div className="flex flex-col gap-4 bg-areia p-3 sm:gap-6 sm:p-6">
+        <ul
+          role="list"
+          aria-label={`Afirmações checadas em: ${artigo.titulo}`}
+          className="grid content-start gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))]"
+        >
+          {visiveis.map((checagem) => (
+            <li key={checagem.slug} className="flex">
+              <CartaoAfirmacao checagem={checagem} href={`${href}#${ancoraChecagem(checagem.ordem)}`} />
+            </li>
+          ))}
+        </ul>
+        {proxima && (
+          <Link
+            href={`${href}#${ancoraChecagem(proxima.ordem)}`}
+            className="tipo-rotulo self-start underline decoration-rosa decoration-2 underline-offset-4 hover:text-ameixa"
+          >
+            Ver mais {textoQuantidade(restantes, "checagem", "checagens")}
+            <span className="sr-only"> em: {artigo.titulo}</span>{" "}
+            <span aria-hidden="true">→</span>
+          </Link>
+        )}
+      </div>
     </article>
   );
 }
